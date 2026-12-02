@@ -8,7 +8,7 @@ public class gaming_leagues extends javax.swing.JFrame {
     //Declaramos la tabla que vamos a usar y los paneles de nuestras clases
     private JTabbedPane tabs;
     private PanelPlayers panelPlayers;
-    private PanelMatches panelMatches;
+    private PanelHistorialMatches panelHistorialMatches;
     private PanelInscripcionTorneo panelInscriipcionTorneo;
 
     public gaming_leagues() {
@@ -25,20 +25,20 @@ public class gaming_leagues extends javax.swing.JFrame {
         //El tabs sirve para poder crear multiples ventanas, sirve cuando tenemos tantas tablas en la BD
         tabs = new JTabbedPane();
         panelPlayers = new PanelPlayers();
-        panelMatches = new PanelMatches();
+        panelHistorialMatches = new PanelHistorialMatches();
         panelInscriipcionTorneo = new PanelInscripcionTorneo();
 
         //Agregamos las ventanas
         tabs.addTab("Jugadores", panelPlayers);
-        tabs.addTab("Partidas", panelMatches);
+        tabs.addTab("Historial de Partidas", panelHistorialMatches);
         tabs.addTab("Inscripción a Torneo", panelInscriipcionTorneo);
 
         //Listener para que las ventanas funcionen en cuanto hagamos la accion
         //En este caso es en caso de que seleccionemos esa ventana se pueda cargar la clase correspondiente
         tabs.addChangeListener(e -> {
-            if (tabs.getSelectedComponent() == panelMatches) {
-                panelMatches.cargar();
-                panelMatches.consultar();
+            if (tabs.getSelectedComponent() == panelHistorialMatches) {
+                panelHistorialMatches.cargar();
+                panelHistorialMatches.consultar();
             }
             if (tabs.getSelectedComponent() == panelInscriipcionTorneo) {
                 panelInscriipcionTorneo.cargar();

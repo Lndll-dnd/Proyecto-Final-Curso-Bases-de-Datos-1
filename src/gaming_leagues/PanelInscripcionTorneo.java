@@ -5,7 +5,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.sql.*;
 
-//------------------ PRIMER PROCESO DE NEGOCIOS ------------------
+//------------------ SEGUNDO PROCESO DE NEGOCIOS ------------------
 //-------------------- Inscripcion a una liga --------------------
 public class PanelInscripcionTorneo extends JPanel {
     //Declaramos nuestras variables
@@ -20,7 +20,7 @@ public class PanelInscripcionTorneo extends JPanel {
         setLayout(new BorderLayout(10, 10));
 
         // ==============================================================================================================
-        // --- 1. VARIABLES DE VENTANA PANELMATCHES ---
+        // --- 1. VARIABLES DE VENTANA PANELINscripciónTORNEO ---
         // ==============================================================================================================
         
         //Declarar que tipo de atributo es cada uno
@@ -181,7 +181,7 @@ public class PanelInscripcionTorneo extends JPanel {
                 psMatch.executeUpdate();
             }
 
-            con.commit();
+            con.commit();   //Realizado el commit podemos decir que la TRANSACCION finalizo :p
             consultarClasificados();
 
             //Dialogo de éxito. Si no ir al catch
@@ -195,14 +195,14 @@ public class PanelInscripcionTorneo extends JPanel {
         }catch (SQLException e) {
             try {
                 con.rollback(); //Aqui esta el rollback que se menciono con anterioridad
-            } catch (SQLException ex) {
+            }catch (SQLException ex) {
                 ex.printStackTrace();
             }
             JOptionPane.showMessageDialog(this, "Error en la inscripción (Rollback ejecutado): " + e.getMessage());
         }finally {
             try {
                 con.setAutoCommit(true); //Se restaura os datos.
-            } catch (SQLException ex) {
+            }catch (SQLException ex) {
                 ex.printStackTrace();
             }
         }
@@ -229,7 +229,7 @@ public class PanelInscripcionTorneo extends JPanel {
                     "Habilitado para competir"
                 });
             }
-        } catch (SQLException e) {
+        }catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Error. No se pudo conseguir el Rank: " + e.getMessage());
         }
     }
