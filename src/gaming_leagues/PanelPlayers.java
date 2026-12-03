@@ -53,6 +53,11 @@ public class PanelPlayers extends JPanel {
         modelo = new DefaultTableModel(new Object[]{"ID", "Nombre", "Apellido", "Género", "Dirección", "Detalles"}, 0);
         tabla = new JTable(modelo);
         add(new JScrollPane(tabla), BorderLayout.CENTER);
+        
+        tabla.getColumnModel().getColumn(0).setPreferredWidth(10);
+        tabla.getColumnModel().getColumn(1).setPreferredWidth(20);
+        tabla.getColumnModel().getColumn(2).setPreferredWidth(20);
+        tabla.getColumnModel().getColumn(3).setPreferredWidth(10);
 
         //Agregamos los listeners para que el boron funcione correctamente
         btnGuardar.addActionListener(e -> guardar());

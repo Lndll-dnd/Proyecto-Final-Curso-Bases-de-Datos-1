@@ -10,6 +10,8 @@ public class gaming_leagues extends javax.swing.JFrame {
     private PanelPlayers panelPlayers;
     private PanelHistorialMatches panelHistorialMatches;
     private PanelInscripcionTorneo panelInscriipcionTorneo;
+    private PanelInformes panelInformes;
+    private PanelGestionEquipos panelGestionEquipos;
 
     public gaming_leagues() {
         // ==============================================================================================================
@@ -27,11 +29,15 @@ public class gaming_leagues extends javax.swing.JFrame {
         panelPlayers = new PanelPlayers();
         panelHistorialMatches = new PanelHistorialMatches();
         panelInscriipcionTorneo = new PanelInscripcionTorneo();
+        panelInformes = new PanelInformes();
+        panelGestionEquipos = new PanelGestionEquipos();
 
         //Agregamos las ventanas
         tabs.addTab("Jugadores", panelPlayers);
         tabs.addTab("Historial de Partidas", panelHistorialMatches);
         tabs.addTab("Inscripción a Torneo", panelInscriipcionTorneo);
+        tabs.addTab("Gestionar Equipos", panelGestionEquipos);
+        tabs.addTab("Informes", panelInformes);
 
         //Listener para que las ventanas funcionen en cuanto hagamos la accion
         //En este caso es en caso de que seleccionemos esa ventana se pueda cargar la clase correspondiente
@@ -40,9 +46,14 @@ public class gaming_leagues extends javax.swing.JFrame {
                 panelHistorialMatches.cargar();
                 panelHistorialMatches.consultar();
             }
+            
             if (tabs.getSelectedComponent() == panelInscriipcionTorneo) {
                 panelInscriipcionTorneo.cargar();
                 panelInscriipcionTorneo.consultarClasificados();
+            }
+            
+            if (tabs.getSelectedComponent() == panelGestionEquipos) {
+                panelGestionEquipos.cargar();
             }
         });
         

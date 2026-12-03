@@ -68,8 +68,11 @@ public class PanelHistorialMatches extends JPanel {
         }, 0);
         tabla = new JTable(modelo);
         JScrollPane sp = new JScrollPane(tabla);
-        sp.setBorder(BorderFactory.createTitledBorder("Historial de Partidas"));
         add(sp, BorderLayout.CENTER);
+        
+        tabla.getColumnModel().getColumn(0).setPreferredWidth(10);
+        tabla.getColumnModel().getColumn(1).setPreferredWidth(50);
+        tabla.getColumnModel().getColumn(5).setPreferredWidth(40);
 
         //Si es oficial, activa la caja de opciones de "League", si no es oficial, lo desactiva
         cbTipoPartida.addActionListener(e -> {
@@ -80,6 +83,18 @@ public class PanelHistorialMatches extends JPanel {
         //Agregamos los listeners para que los metodos funcionen dependiendo de su boton funcione correctamente
         btnRegistrar.addActionListener(e -> registrarPartidaHistorial());
         btnRefrescar.addActionListener(e -> { cargar(); consultar(); });
+        
+        cbTipoPartida.addActionListener(e -> {
+            boolean esOficial = cbTipoPartida.getSelectedIndex() == 0;
+            cbLeague_name.setEnabled(esOficial);
+            cargarJuegosDeLiga(); // Actualiza los juegos permitidos
+        });
+
+        cbLeague_name.addActionListener(e -> {
+            if (cbTipoPartida.getSelectedIndex() == 0) {
+            cargarJuegosDeLiga(); // Filtra los juegos al cambiar de liga
+            }
+        });
 
         cargar();
         consultar();
@@ -113,9 +128,47 @@ public class PanelHistorialMatches extends JPanel {
                 cbPlayer1.addItem(item);
                 cbPlayer2.addItem(item);
             }
+            
+            cargarJuegosDeLiga();
+            
         }catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "Error cargando listas: " + e.getMessage());
         }
+    }
+    
+    //Si es oficial este metodo solo te deja seleccionar juegos de esa liga escogida
+    void cargarJuegosDeLiga() {
+    cbGame_name.removeAllItems();
+    boolean esOficial = cbTipoPartida.getSelectedIndex() == 0;
+
+    try {
+        if (esOficial) {
+            if (cbLeague_name.getSelectedItem() == null) return;
+            int leagueId = Integer.parseInt(cbLeague_name.getSelectedItem().toString().split(" - ")[0]);
+
+            String sql = "SELECT g.game_code, g.game_name " +
+                         "FROM Leagues_Games lg " +
+                         "JOIN Games g ON lg.game_code = g.game_code " +
+                         "WHERE lg.league_id = ? ORDER BY g.game_name";
+            try (PreparedStatement ps = con.prepareStatement(sql)) {
+                ps.setInt(1, leagueId);
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    cbGame_name.addItem(rs.getString("game_code") + " - " + rs.getString("game_name"));
+                }
+            }
+        } else {
+            //Si no es oficial simplemente muestra todos los juegos :3
+            try (Statement st = con.createStatement();
+                 ResultSet rs = st.executeQuery("SELECT game_code, game_name FROM Games ORDER BY game_name")) {
+                while (rs.next()) {
+                    cbGame_name.addItem(rs.getString("game_code") + " - " + rs.getString("game_name"));
+                }
+            }
+        }
+    } catch (SQLException e) {
+        JOptionPane.showMessageDialog(this, "Error cargando juegos: " + e.getMessage());
+    }
     }
 
     //-------------------- PROCESO DE NEGOCIO --------------------
@@ -164,13 +217,13 @@ public class PanelHistorialMatches extends JPanel {
                 int perdedor = resultado.equals("Gana Jugador 1") ? p2Id : p1Id;
 
                 PreparedStatement psSubir = con.prepareStatement(
-                    "UPDATE Players_Game_Ranking SET ranking = GREATEST(1, ranking - 1) WHERE player_id=? AND game_code=?");
+                    "UPDATE Players_Game_Ranking SET ranking = GREATEST(1, ranking + 1) WHERE player_id=? AND game_code=?");
                 psSubir.setInt(1, ganador);
                 psSubir.setString(2, gameCode);
                 psSubir.executeUpdate();
 
                 PreparedStatement psBajar = con.prepareStatement(
-                    "UPDATE Players_Game_Ranking SET ranking = ranking + 1 WHERE player_id=? AND game_code=?");
+                    "UPDATE Players_Game_Ranking SET ranking = ranking - 1 WHERE player_id=? AND game_code=?");
                 psBajar.setInt(1, perdedor);
                 psBajar.setString(2, gameCode);
                 psBajar.executeUpdate();
